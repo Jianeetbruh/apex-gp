@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e17">
+  <title>Apex GP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="cv"></canvas>
+
+  <!-- ============ MENU SCREENS ============ -->
+  <div id="ui">
+    <section class="screen active" id="scr-title">
+      <div class="title-wrap">
+        <div class="logo"><span class="logo-a">APEX</span><span class="logo-b">GP</span></div>
+        <div class="tagline">Free &amp; open-source open-wheel racing</div>
+        <nav class="menu">
+          <button class="mbtn primary" data-act="champ">Championship</button>
+          <button class="mbtn" data-act="quick">Quick Race</button>
+          <button class="mbtn" data-act="trial">Time Trial</button>
+          <div class="menu-row">
+            <button class="mbtn small" data-act="settings">Settings</button>
+            <button class="mbtn small" data-act="help">How to Play</button>
+            <button class="mbtn small" data-act="about">About</button>
+          </div>
+        </nav>
+        <div class="credit">v1.0 &middot; MIT License &middot; original cars, teams and tracks</div>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-select">
+      <header class="bar">
+        <button class="back" data-act="title">&#8249; Back</button>
+        <h2 id="sel-title">Quick Race</h2>
+        <span class="spacer"></span>
+      </header>
+      <div class="sel-body">
+        <div class="panel grow">
+          <h3>Circuit</h3>
+          <div id="track-list" class="cards"></div>
+        </div>
+        <div class="panel side">
+          <h3>Team</h3>
+          <div id="team-list" class="teams"></div>
+          <p class="hint" id="sel-hint"></p>
+          <div class="sel-actions">
+            <button class="mbtn primary" id="btn-go">Start Race</button>
+            <button class="mbtn small danger hidden" id="btn-newseason">New Season</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-results">
+      <header class="bar">
+        <h2 id="res-title">Race Result</h2>
+        <span class="spacer"></span>
+      </header>
+      <div class="res-body">
+        <div class="panel grow" id="res-panel"></div>
+        <div class="res-actions" id="res-actions"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-settings">
+      <header class="bar">
+        <button class="back" data-act="title">&#8249; Back</button>
+        <h2>Settings</h2>
+        <span class="spacer"></span>
+      </header>
+      <div class="panel narrow">
+        <label class="row-toggle"><span>Sound (engine and beeps)</span><input type="checkbox" id="set-sound"><i class="sw"></i></label>
+        <label class="row-toggle"><span>Auto throttle (car accelerates by itself)</span><input type="checkbox" id="set-gas"><i class="sw"></i></label>
+        <label class="row-toggle"><span>High quality graphics</span><input type="checkbox" id="set-quality"><i class="sw"></i></label>
+        <p class="hint">Keyboard on desktop: A/D or arrow keys steer, W/Up is gas, S/Down is brake, Esc pauses.</p>
+        <button class="mbtn small danger" id="btn-wipe">Reset all saved data</button>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-help">
+      <header class="bar">
+        <button class="back" data-act="title">&#8249; Back</button>
+        <h2>How to Play</h2>
+        <span class="spacer"></span>
+      </header>
+      <div class="panel narrow">
+        <ul class="help">
+          <li><b>Goal:</b> finish a Grand Prix in the best position. Championship points go to the top six: 25, 18, 15, 12, 10 and 8.</li>
+          <li><b>Steer:</b> hold the left and right buttons (bottom left). The car drifts to the outside of a corner, so turn early.</li>
+          <li><b>Slow down:</b> hold BRAKE for tight corners. On Auto throttle the car accelerates by itself; turn it off in Settings for the GAS button.</li>
+          <li><b>Stay on the road:</b> grass and sand cut your speed hard. Hitting a board, tree or tyre wall almost stops the car.</li>
+          <li><b>Rivals:</b> five AI cars. They are slower in corners than on straights. Slip past them on the inside.</li>
+          <li><b>Laps:</b> cross the chequered line to start a new lap. When you finish the last lap, the result and points are shown.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-about">
+      <header class="bar">
+        <button class="back" data-act="title">&#8249; Back</button>
+        <h2>About</h2>
+        <span class="spacer"></span>
+      </header>
+      <div class="panel narrow">
+        <p><b>Apex GP</b> is a free, open-source, behind-the-car open-wheel racing game for Android (and any web browser). It is released under the MIT License.</p>
+        <p>It is an original game in the spirit of classic pseudo-3D arcade racers. It uses no assets from any commercial game or from Formula 1. Teams, cars, circuits, names and art are all original and generated by code.</p>
+        <p>Source code, build steps and contribution notes are in the README.md of the project repository.</p>
+        <p class="hint">Built with HTML5 canvas, plain JavaScript and a small Android WebView shell. No libraries, no ads, no tracking, no network access.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ RACE HUD ============ -->
+  <div id="race" class="hidden">
+    <div id="hud">
+      <div class="hud-box hud-pos"><b id="hud-pos">P6</b><span id="hud-pos-t">/6</span></div>
+      <div class="hud-box hud-lap"><span>LAP</span><b id="hud-lap">1/3</b></div>
+      <div class="hud-box" id="hud-speed"><b id="hud-kmh">0</b><span>KM/H</span><i id="hud-gear">N</i></div>
+      <div class="hud-box hud-time"><b id="hud-time">0:00.00</b><span id="hud-last"></span></div>
+      <button id="btn-pause" aria-label="Pause">&#10074;&#10074;</button>
+    </div>
+    <div id="lights"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="msg"></div>
+    <div id="touch">
+      <div class="pad left">
+        <button class="tbtn" id="btn-left" aria-label="Steer left">&#9664;</button>
+        <button class="tbtn" id="btn-right" aria-label="Steer right">&#9654;</button>
+      </div>
+      <div class="pad right">
+        <button class="tbtn brake" id="btn-brake">BRAKE</button>
+        <button class="tbtn gas" id="btn-gas">GAS</button>
+      </div>
+    </div>
+    <div id="pause" class="overlay hidden">
+      <div class="panel pause-panel">
+        <h2>Paused</h2>
+        <button class="mbtn primary" data-act="resume">Resume</button>
+        <button class="mbtn" data-act="restart">Restart Race</button>
+        <button class="mbtn small danger" data-act="quit">Quit to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/race.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
