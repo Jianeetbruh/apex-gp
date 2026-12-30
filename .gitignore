@@ -1,0 +1,14 @@
+# build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.iml
+.idea/
+
+# local test screenshots
+shots/
+
+# system files
+.DS_Store
+Thumbs.db
